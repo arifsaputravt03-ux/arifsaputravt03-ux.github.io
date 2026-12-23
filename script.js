@@ -871,6 +871,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- GUARANTEED STEP-BY-STEP STATS COUNTER ANIMATION ---
+    const statProjectsEl = document.getElementById('stat-projects-count');
+    const statCertsEl = document.getElementById('stat-certs-count');
+    if (statProjectsEl && projectCards.length > 0) {
+        statProjectsEl.setAttribute('data-target', String(projectCards.length));
+    }
+    if (statCertsEl && certCards.length > 0) {
+        statCertsEl.setAttribute('data-target', String(certCards.length));
+    }
+
     const statCounters = document.querySelectorAll('.stat-count');
     if (statCounters.length > 0) {
         let hasAnimated = false;
@@ -880,7 +889,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (target <= 0) return;
 
             // Maximum 2.0s timing for gradual, smooth counting
-            const stepDuration = target <= 5 ? 320 : target <= 10 ? 220 : 120;
+            const stepDuration = target <= 5 ? 320 : target <= 12 ? 180 : 100;
             let current = 0;
             element.textContent = '0';
 
@@ -909,11 +918,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting && !hasAnimated) {
-                        // Check if preloader is still visible; if so, wait until preloader finishes
-                        const preloader = document.getElementById('cyber-preloader');
-                        if (preloader && getComputedStyle(preloader).display !== 'none' && !preloader.classList.contains('fade-out')) {
+                        // Wait if either initial preloader or refresh preloader is still visible
+                        const preloaderEl = document.getElementById('cyber-preloader');
+                        const refreshEl = document.getElementById('refresh-preloader');
+                        const isCyberActive = preloaderEl && getComputedStyle(preloaderEl).display !== 'none' && !preloaderEl.classList.contains('fade-out');
+                        const isRefreshActive = refreshEl && getComputedStyle(refreshEl).display !== 'none' && !refreshEl.classList.contains('fade-out');
+                        if (isCyberActive || isRefreshActive) {
                             window.addEventListener('portfolioReady', () => {
-                                setTimeout(triggerStatsAnimation, 300);
+                                setTimeout(triggerStatsAnimation, 200);
                             }, { once: true });
                         } else {
                             triggerStatsAnimation();
