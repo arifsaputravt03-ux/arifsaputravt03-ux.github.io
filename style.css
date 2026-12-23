@@ -4022,9 +4022,22 @@ footer {
     background: #ffffff;
 }
 
+/* Smooth lightweight tab transition for certification grid & cards */
+.cert-grid {
+    transition: opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cert-grid.is-switching {
+    opacity: 0;
+    transform: translateY(6px);
+}
+
 /* Cert card visual transition (non-clickable card, verify button is the action target) */
 .cert-card {
-    transition: box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
+    transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.3s ease;
 }
 
 .cert-card:hover {

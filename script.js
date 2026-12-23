@@ -377,35 +377,43 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // --- CERTIFICATIONS FILTER ---
+    // --- CERTIFICATIONS FILTER (SMOOTH & LIGHTWEIGHT TAB TRANSITION) ---
     const certFilterBtns = document.querySelectorAll('.cert-filter-btn');
     const certCards = document.querySelectorAll('.cert-card');
+    const certGrid = document.querySelector('.cert-grid');
+    let certFilterTimer = null;
 
     certFilterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
+            if (btn.classList.contains('active')) return;
             const filterValue = btn.getAttribute('data-cert-filter');
-            
+
             certFilterBtns.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            
-            certCards.forEach(card => {
-                const category = card.getAttribute('data-category') || '';
-                const categories = category.split(/\s+/);
-                
-                if (filterValue === 'all' || categories.includes(filterValue)) {
-                    card.style.display = 'flex';
-                    setTimeout(() => {
-                        card.style.opacity = '1';
-                        card.style.transform = 'scale(1)';
-                    }, 50);
-                } else {
-                    card.style.opacity = '0';
-                    card.style.transform = 'scale(0.92)';
-                    setTimeout(() => {
-                        card.style.display = 'none';
-                    }, 250);
-                }
-            });
+
+            if (certFilterTimer) {
+                clearTimeout(certFilterTimer);
+                certFilterTimer = null;
+            }
+
+            if (certGrid) {
+                certGrid.classList.add('is-switching');
+            }
+
+            certFilterTimer = setTimeout(() => {
+                certCards.forEach(card => {
+                    const category = card.getAttribute('data-category') || '';
+                    const categories = category.split(/\s+/);
+                    const isMatch = filterValue === 'all' || categories.includes(filterValue);
+                    card.style.display = isMatch ? 'flex' : 'none';
+                });
+
+                requestAnimationFrame(() => {
+                    if (certGrid) {
+                        certGrid.classList.remove('is-switching');
+                    }
+                });
+            }, 140);
         });
     });
 
